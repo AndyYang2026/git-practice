@@ -6,6 +6,11 @@ pipeline {
         ALLURE_RESULTS    = 'allure-results'
         ALLURE_REPORT     = 'allure-report'
         ALLURE_BAT        = 'C:\\allure\\bin\\allure.bat'
+        // Python 完整路径（你实际安装的版本是 3.13）
+        PYTHON_EXE        = 'C:\\Users\\95323\\AppData\\Local\\Programs\\Python\\Python313\\python.exe'
+        PIP_CMD           = 'C:\\Users\\95323\\AppData\\Local\\Programs\\Python\\Python313\\python.exe -m pip'
+        PYTEST_CMD        = 'C:\\Users\\95323\\AppData\\Local\\Programs\\Python\\Python313\\python.exe -m pytest'
+        FLAKE8_CMD        = 'C:\\Users\\95323\\AppData\\Local\\Programs\\Python\\Python313\\python.exe -m flake8'
     }
 
     options {
@@ -26,28 +31,28 @@ pipeline {
         stage('🐍 Setup Python Env') {
             steps {
                 bat '''
-                    py --version
-                    py -m pip install --upgrade pip
-                    py -m pip install -r requirements.txt
+                    "C:\Users\95323\AppData\Local\Programs\Python\Python313\python.exe" --version
+                    "C:\Users\95323\AppData\Local\Programs\Python\Python313\python.exe" -m pip install --upgrade pip
+                    "C:\Users\95323\AppData\Local\Programs\Python\Python313\python.exe" -m pip install -r requirements.txt
                 '''
             }
         }
 
         stage('🔍 Lint') {
             steps {
-                bat 'py -m flake8 common/ testcases/ || exit /b 0'
+                bat '"C:\Users\95323\AppData\Local\Programs\Python\Python313\python.exe" -m flake8 common/ testcases/ || exit /b 0'
             }
         }
 
         stage('🧪 Run API Tests') {
             steps {
-                bat "py -m pytest testcases/api/ -v --alluredir=%ALLURE_RESULTS%"
+                bat '"C:\Users\95323\AppData\Local\Programs\Python\Python313\python.exe" -m pytest testcases/api/ -v --alluredir=%ALLURE_RESULTS%'
             }
         }
 
         stage('🖥️ Run UI Tests') {
             steps {
-                bat "py -m pytest testcases/ui/ -v --alluredir=%ALLURE_RESULTS% || exit /b 0"
+                bat '"C:\Users\95323\AppData\Local\Programs\Python\Python313\python.exe" -m pytest testcases/ui/ -v --alluredir=%ALLURE_RESULTS% || exit /b 0'
             }
         }
 
