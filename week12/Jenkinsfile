@@ -5,6 +5,7 @@ pipeline {
         PYTHONIOENCODING = 'utf-8'
         ALLURE_RESULTS    = 'allure-results'
         ALLURE_REPORT     = 'allure-report'
+        ALLURE_BAT        = 'C:\\allure\\bin\\allure.bat'
     }
 
     options {
@@ -25,35 +26,36 @@ pipeline {
         stage('🐍 Setup Python Env') {
             steps {
                 bat '''
-                    python --version
-                    python -m pip install --upgrade pip
-                    python -m pip install -r requirements.txt
+                    py --version
+                    py -m pip install --upgrade pip
+                    py -m pip install -r requirements.txt
                 '''
             }
         }
 
         stage('🔍 Lint') {
             steps {
-                bat 'python -m flake8 common/ testcases/ || exit /b 0'
+                bat 'py -m flake8 common/ testcases/ || exit /b 0'
             }
         }
 
         stage('🧪 Run API Tests') {
             steps {
-                bat "python -m pytest testcases/api/ -v --alluredir=%ALLURE_RESULTS%"
+                bat "py -m pytest testcases/api/ -v --alluredir=%ALLURE_RESULTS%"
             }
         }
 
         stage('🖥️ Run UI Tests') {
             steps {
-                bat "python -m pytest testcases/ui/ -v --alluredir=%ALLURE_RESULTS% || exit /b 0"
+                bat "py -m pytest testcases/ui/ -v --alluredir=%ALLURE_RESULTS% || exit /b 0"
             }
         }
 
         stage('📊 Generate Allure Report') {
             steps {
                 bat '''
-                    allure generate %ALLURE_RESULTS% -o %ALLURE_REPORT% --clean
+                    if not exist %ALLURE_RESULTS% mkdir %ALLURE_RESULTS%
+                    %ALLURE_BAT% generate %ALLURE_RESULTS% -o %ALLURE_REPORT% --clean
                 '''
             }
         }
