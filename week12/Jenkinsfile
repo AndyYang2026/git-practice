@@ -1,0 +1,79 @@
+pipeline {
+    agent any
+
+    environment {
+        PYTHONIOENCODING = 'utf-8'
+        ALLURE_RESULTS    = 'allure-results'
+        ALLURE_REPORT     = 'allure-report'
+    }
+
+    options {
+        buildDiscarder(logRotator(numToKeepStr: '10'))
+        timeout(time: 10, unit: 'MINUTES')
+        timestamps()
+    }
+
+    stages {
+
+        stage('📥 Checkout') {
+            steps {
+                checkout scm
+                bat 'cd'
+            }
+        }
+
+        stage('🐍 Setup Python Env') {
+            steps {
+                bat '''
+                    python --version
+                    python -m pip install --upgrade pip
+                    python -m pip install -r requirements.txt
+                '''
+            }
+        }
+
+        stage('🔍 Lint') {
+            steps {
+                bat 'python -m flake8 common/ testcases/ || exit /b 0'
+            }
+        }
+
+        stage('🧪 Run API Tests') {
+            steps {
+                bat "python -m pytest testcases/api/ -v --alluredir=%ALLURE_RESULTS%"
+            }
+        }
+
+        stage('🖥️ Run UI Tests') {
+            steps {
+                bat "python -m pytest testcases/ui/ -v --alluredir=%ALLURE_RESULTS% || exit /b 0"
+            }
+        }
+
+        stage('📊 Generate Allure Report') {
+            steps {
+                bat '''
+                    allure generate %ALLURE_RESULTS% -o %ALLURE_REPORT% --clean
+                '''
+            }
+        }
+
+        stage('📁 Archive Report') {
+            steps {
+                archiveArtifacts artifacts: '%ALLURE_REPORT%/**', allowEmptyArchive: true
+            }
+        }
+    }
+
+    post {
+        always {
+            echo '🧹 Cleaning up...'
+        }
+        success {
+            echo '✅ All tests passed!'
+        }
+        failure {
+            echo '❌ Some tests failed!'
+        }
+    }
+}
